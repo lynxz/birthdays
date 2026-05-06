@@ -1,0 +1,45 @@
+# Birthdays & Events Reminder
+
+A .NET console application that reminds you of upcoming birthdays and events within the next 14 days.
+
+## How it works
+
+Run the program and it will print any birthdays or events occurring within the next two weeks, including yesterday's (in case you missed them). For birthdays it also shows the age the person is turning.
+
+## Configuration
+
+`appsettings.json` points to the data file:
+
+```json
+{
+  "dataFilePath": "data.json"
+}
+```
+
+## data.json structure
+
+```json
+{
+  "birthdays": [
+    { "name": "Alice Johansson", "date": "1990-05-10" }
+  ],
+  "events": [
+    { "name": "Team Dinner", "date": "2026-05-12" },
+    { "name": "Weekly Standup", "date": "2026-04-29", "recurrenceIntervalDays": 7 }
+  ]
+}
+```
+
+| Field | Description |
+|---|---|
+| `birthdays[].name` | Person's name |
+| `birthdays[].date` | Birth date in `YYYY-MM-DD` format (year is used to calculate age) |
+| `events[].name` | Event name |
+| `events[].date` | Event date in `YYYY-MM-DD` format |
+| `events[].recurrenceIntervalDays` | *(optional)* Repeat interval in days. Omit for one-time events. |
+
+## Building and running
+
+```bash
+dotnet run
+```

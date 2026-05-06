@@ -1,0 +1,13 @@
+{
+  "birthdays": [
+    { "name": "Alice Johansson", "date": "1990-05-10" },
+    { "name": "Bob Smith",       "date": "1985-05-18" },
+    { "name": "Carol Nilsson",   "date": "1978-06-15" }
+  ],
+  "events": [
+    { "name": "Team Dinner",      "date": "2026-05-12" },
+    { "name": "Project Deadline", "date": "2026-05-20" },
+    { "name": "Summer Party",     "date": "2026-07-04" },
+    { "name": "Weekly Standup",   "date": "2026-04-29", "recurrenceIntervalDays": 7 }
+  ]
+}
