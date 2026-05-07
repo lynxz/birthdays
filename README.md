@@ -38,6 +38,63 @@ Run the program and it will print any birthdays or events occurring within the n
 | `events[].date` | Event date in `YYYY-MM-DD` format |
 | `events[].recurrenceIntervalDays` | *(optional)* Repeat interval in days. Omit for one-time events. |
 
+## Usage
+
+### Show upcoming birthdays and events
+
+```bash
+birthdays
+```
+
+Prints all birthdays and events within the next 14 days (including yesterday).
+
+### Add a birthday
+
+```bash
+birthdays add birthday <name> <birthdate>
+```
+
+| Argument | Description |
+|---|---|
+| `<name>` | Full name of the person |
+| `<birthdate>` | Date of birth in `YYYY-MM-DD` format |
+
+**Example:**
+```bash
+birthdays add birthday "Alice Johansson" 1990-05-10
+```
+
+### Add an event
+
+```bash
+birthdays add event <name> <date> [--recurring|-r <days>]
+```
+
+| Argument / Option | Description |
+|---|---|
+| `<name>` | Name of the event |
+| `<date>` | Event date in `YYYY-MM-DD` format |
+| `--recurring <days>` / `-r <days>` | *(optional)* Repeat the event every `<days>` days |
+
+**Examples:**
+```bash
+# One-time event
+birthdays add event "Team Dinner" 2026-05-12
+
+# Recurring event (every 7 days)
+birthdays add event "Weekly Standup" 2026-05-07 --recurring 7
+birthdays add event "Weekly Standup" 2026-05-07 -r 7
+```
+
+### Help
+
+```bash
+birthdays --help
+birthdays add --help
+birthdays add birthday --help
+birthdays add event --help
+```
+
 ## Building and running
 
 ```bash
