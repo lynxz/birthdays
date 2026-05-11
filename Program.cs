@@ -134,9 +134,62 @@ int PrintUpcoming()
     return 0;
 }
 
+int PrintAll()
+{
+    string dataPath;
+    BirthdayData data;
+    try
+    {
+        dataPath = ResolveDataPath();
+        data = LoadData(dataPath);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 1;
+    }
+
+    if (data.Birthdays.Count == 0)
+    {
+        Console.WriteLine("No birthdays.");
+    }
+    else
+    {
+        Console.WriteLine("Birthdays:");
+        foreach (var b in data.Birthdays)
+            Console.WriteLine($"  {b.Name} ({b.Date})");
+    }
+
+    Console.WriteLine();
+
+    if (data.Events.Count == 0)
+    {
+        Console.WriteLine("No events.");
+    }
+    else
+    {
+        Console.WriteLine("Events:");
+        foreach (var e in data.Events)
+        {
+            var suffix = e.RecurrenceIntervalDays is int r && r > 0
+                ? $", every {r} days"
+                : string.Empty;
+            Console.WriteLine($"  {e.Name} ({e.Date}{suffix})");
+        }
+    }
+
+    Console.WriteLine();
+    return 0;
+}
+
 // Root command: no arguments → print upcoming
 var rootCommand = new RootCommand("Birthday and event reminder tool.");
 rootCommand.SetAction(_ => Environment.Exit(PrintUpcoming()));
+
+// all
+var allCommand = new Command("all", "Show all birthdays and events.");
+rootCommand.Add(allCommand);
+allCommand.SetAction(_ => Environment.Exit(PrintAll()));
 
 // add
 var addCommand = new Command("add", "Add a birthday or event.");
@@ -233,6 +286,127 @@ addEventCommand.SetAction(parseResult =>
         : $"Added event: {name} ({date})");
 });
 addCommand.Add(addEventCommand);
+
+// remove
+var removeCommand = new Command("remove", "Remove a birthday or event.");
+rootCommand.Add(removeCommand);
+
+// remove birthday <name>
+var removeBirthdayNameArg = new Argument<string>("name") { Description = "Full name of the person." };
+var removeBirthdayCommand = new Command("birthday", "Remove a birthday entry.")
+{
+    removeBirthdayNameArg
+};
+removeBirthdayCommand.SetAction(parseResult =>
+{
+    var name = parseResult.GetValue(removeBirthdayNameArg)!;
+
+    string dataPath;
+    BirthdayData data;
+    try
+    {
+        dataPath = ResolveDataPath();
+        data = LoadData(dataPath);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        Environment.Exit(1);
+        return;
+    }
+
+    var entry = data.Birthdays.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    if (entry is null)
+    {
+        Console.Error.WriteLine($"No birthday found for '{name}'.");
+        Environment.Exit(1);
+        return;
+    }
+
+    data.Birthdays.Remove(entry);
+    SaveData(data, dataPath);
+    Console.WriteLine($"Removed birthday: {entry.Name}");
+});
+removeCommand.Add(removeBirthdayCommand);
+
+// remove event <name>
+var removeEventNameArg = new Argument<string>("name") { Description = "Name of the event." };
+var removeEventCommand = new Command("event", "Remove an event entry.")
+{
+    removeEventNameArg
+};
+removeEventCommand.SetAction(parseResult =>
+{
+    var name = parseResult.GetValue(removeEventNameArg)!;
+
+    string dataPath;
+    BirthdayData data;
+    try
+    {
+        dataPath = ResolveDataPath();
+        data = LoadData(dataPath);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        Environment.Exit(1);
+        return;
+    }
+
+    var entry = data.Events.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    if (entry is null)
+    {
+        Console.Error.WriteLine($"No event found with name '{name}'.");
+        Environment.Exit(1);
+        return;
+    }
+
+    data.Events.Remove(entry);
+    SaveData(data, dataPath);
+    Console.WriteLine($"Removed event: {entry.Name}");
+});
+removeCommand.Add(removeEventCommand);
+
+// purge
+var purgeCommand = new Command("purge", "Remove all past non-recurring events.");
+rootCommand.Add(purgeCommand);
+purgeCommand.SetAction(_ =>
+{
+    string dataPath;
+    BirthdayData data;
+    try
+    {
+        dataPath = ResolveDataPath();
+        data = LoadData(dataPath);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        Environment.Exit(1);
+        return;
+    }
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var toRemove = data.Events
+        .Where(e => e.RecurrenceIntervalDays is null or <= 0
+            && DateOnly.TryParse(e.Date, out var d) && d < today)
+        .ToList();
+
+    if (toRemove.Count == 0)
+    {
+        Console.WriteLine("No past non-recurring events to remove.");
+        return;
+    }
+
+    foreach (var e in toRemove)
+    {
+        data.Events.Remove(e);
+        Console.WriteLine($"Removed event: {e.Name} ({e.Date})");
+    }
+
+    SaveData(data, dataPath);
+    Console.WriteLine($"Purged {toRemove.Count} event(s).");
+});
 
 return await rootCommand.Parse(args).InvokeAsync();
 

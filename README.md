@@ -86,13 +86,60 @@ birthdays add event "Weekly Standup" 2026-05-07 --recurring 7
 birthdays add event "Weekly Standup" 2026-05-07 -r 7
 ```
 
+### Show all birthdays and events
+
+```bash
+birthdays all
+```
+
+Lists every birthday and event stored in the data file. Recurring events include their interval.
+
+### Remove a birthday
+
+```bash
+birthdays remove birthday <name>
+```
+
+Removes the birthday entry whose name matches (case-insensitive).
+
+**Example:**
+```bash
+birthdays remove birthday "Alice Johansson"
+```
+
+### Remove an event
+
+```bash
+birthdays remove event <name>
+```
+
+Removes the event entry whose name matches (case-insensitive).
+
+**Example:**
+```bash
+birthdays remove event "Team Dinner"
+```
+
+### Purge past one-time events
+
+```bash
+birthdays purge
+```
+
+Removes all non-recurring events whose date is in the past.
+
 ### Help
 
 ```bash
 birthdays --help
+birthdays all --help
 birthdays add --help
 birthdays add birthday --help
 birthdays add event --help
+birthdays remove --help
+birthdays remove birthday --help
+birthdays remove event --help
+birthdays purge --help
 ```
 
 ## Building and running
